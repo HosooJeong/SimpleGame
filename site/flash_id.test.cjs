@@ -18,8 +18,8 @@ function game(frameTime = 1000 / 60) {
   const events = new AbortController();
   GAMES.flash_id({root, finish: score => scores.push(score), s, t: key => key,
     fx() {}, h, signal: events.signal});
-  const [, field, , pad] = root.children[1].children;
-  const mark = field.children[0];
+  const [cue, panel] = root.children[2].children;
+  const [, pad, next] = panel.children;
   let now = 0;
   function tick(delta = frameTime) {
     now += delta;
@@ -28,22 +28,33 @@ function game(frameTime = 1000 / 60) {
     pending.forEach(fn => fn(now));
   }
   function seeArrow() {
-    for (let i = 0; !mark.className.includes("dir-"); i++) {
+    for (let i = 0; !cue.className.includes("flash-arrow"); i++) {
       assert.ok(i < 200); tick();
     }
-    return ["Up","Right","Down","Left"].findIndex(name => mark.className.includes("dir-" + name));
+    return ["↑", "→", "↓", "←"].indexOf(cue.textContent);
   }
   function submit(correct = true, delay = frameTime) {
     const index = seeArrow();
+    assert.ok(panel.hidden && !cue.hidden);
     tick(delay);
-    while (!mark.className.includes("mask")) tick();
+    while (panel.hidden) tick();
+    assert.ok(cue.hidden && !pad.hidden);
     assert.ok(pad.children.every(btn => !btn.disabled));
     const press = pad.children[(index + (correct ? 0 : 1)) % 4].onclick;
     press(); press();
-    assert.equal(timers.length, 1);
-    timers.shift()();
+    if (next.hidden) {
+      assert.equal(timers.length, 1);
+      timers.shift()();
+    } else {
+      assert.ok(correct && !panel.hidden);
+      assert.equal(frames.length, 0);
+      assert.equal(timers.length, 0, "the next arrow waits for the player");
+      assert.ok(pad.children.every(btn => btn.disabled));
+      next.onclick();
+      assert.ok(panel.hidden);
+    }
   }
-  return {document, scores, pad, mark, replay: field.children[1], tick, seeArrow, submit};
+  return {document, scores, pad, cue, panel, replay: next, tick, seeArrow, submit};
 }
 
 test("one correct guess cannot earn a record", () => {
@@ -64,7 +75,8 @@ test("backgrounding during the arrow restarts the presentation", () => {
   g.seeArrow();
   g.document.hidden = true;
   g.document.dispatchEvent(new Event("visibilitychange"));
-  assert.ok(g.mark.className.includes("fixation"));
+  assert.ok(g.panel.hidden && !g.cue.hidden);
+  assert.equal(g.cue.textContent, "flashIdWatch");
   g.tick(3000);
   g.document.hidden = false;
   g.document.dispatchEvent(new Event("visibilitychange"));

@@ -20,7 +20,7 @@ if output.exists() and any(output.iterdir()):
     raise SystemExit("Output must be a new or empty directory")
 output.mkdir(parents=True, exist_ok=True)
 site_files = ("index.html", "style.css", "i18n.js", "scoring.js", "app.js",
-              "previews.js", "flash_id.js", "flash_icons.svg", "games_basic.js", "games_memory.js", "games_draw.js",
+              "previews.js", "flash_id.js", "games_basic.js", "games_memory.js", "games_draw.js",
               "games_more.js", "games_fidelity.js", "manifest.json",
               "MATERIAL_ICONS_LICENSE.txt")
 for name in site_files:

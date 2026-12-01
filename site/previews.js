@@ -1,9 +1,9 @@
 "use strict";
 function makePreview(g){
- if(g.id==="flash_id")return h("span",{class:"tile-preview","aria-hidden":"true"},h("span",{class:"flash-preview-icon"},h("span",{class:"flash-icon"})));
  const ratio=window.devicePixelRatio||1,outer=h("span",{class:"tile-preview"}),c=h("canvas",{width:String(Math.round(110*ratio)),height:String(Math.round(70*ratio)),style:{width:"110px",height:"70px",touchAction:"auto"}}),x=c.getContext("2d");outer.append(c);x.scale(ratio,ratio);
  const rect=(a,b,w,hh,r,fill)=>{x.fillStyle=fill;x.beginPath();x.roundRect(a,b,w,hh,r);x.fill();},circle=(a,b,r,fill)=>{x.fillStyle=fill;x.beginPath();x.arc(a,b,r,0,2*Math.PI);x.fill();},text=(v,a,b,size=12,color="white",family="Jua")=>{x.fillStyle=color;x.font=size+"px "+family;x.textAlign="center";x.textBaseline="middle";x.fillText(v,a,b);},strokeCircle=(a,b,r,color,width=3)=>{x.beginPath();x.arc(a,b,r,0,2*Math.PI);x.strokeStyle=color;x.lineWidth=width;x.stroke();};
  function paint(){x.clearRect(0,0,110,70);switch(g.id){
+ case "flash_id":rect(29,8,52,52,12,"#ffffff40");text("↑",55,34,40,"white","sans-serif");break;
  case "reaction":rect(6,18,34,34,10,"#ffffff59");text("➜",55,35,20);rect(70,18,34,34,10,"white");rect(72,20,30,30,8,"#58cc02");circle(87,35,5,"white");break;
  case "number_grid":case "odd_tile":for(let i=0;i<9;i++){let a=24+(i%3)*22,b=4+Math.floor(i/3)*22;rect(a,b,19,19,5,g.id==="number_grid"?(i<3?"white":"#ffffff59"):(i===5?"#ffffff73":"#fffffff2"));if(g.id==="number_grid"&&i<3)text(String(i+1),a+9.5,b+10,11,g.color,"Pretendard");}break;
  case "tap_speed":strokeCircle(55,35,28,"#ffffff66",2.5);strokeCircle(55,35,19,"#ffffffb3",2.5);circle(55,35,9,"white");break;
