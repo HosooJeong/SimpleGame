@@ -24,16 +24,16 @@ jobs:
           python-version: '3.12'
       - name: Check scoring
         run: |
-          node --check experiments/canvas-full/app.js
-          node --check experiments/canvas-full/sw.js
-          node --check experiments/canvas-full/version.js
-          node experiments/canvas-full/scoring.test.cjs
-          node experiments/canvas-full/service_worker.test.cjs
-          node experiments/canvas-full/version.test.cjs
+          node --check site/app.js
+          node --check site/sw.js
+          node --check site/version.js
+          node site/scoring.test.cjs
+          node site/service_worker.test.cjs
+          node site/version.test.cjs
       - name: Install font subsetter
         run: python -m pip install fonttools==4.58.5
       - name: Build Canvas site
-        run: python experiments/canvas-full/build.py --output "${{ runner.temp }}/canvas-site" --version "${{ github.sha }}"
+        run: python site/build.py --output "${{ runner.temp }}/canvas-site" --version "${{ github.sha }}"
       - uses: actions/upload-pages-artifact@v3
         with:
           path: ${{ runner.temp }}/canvas-site

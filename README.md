@@ -17,15 +17,15 @@
 ## 로컬 실행
 
 ```sh
-python experiments/canvas-full/serve.py
+python site/serve.py
 ```
 
 브라우저에서 `http://localhost:8768/`을 열어. 같은 네트워크의 다른 기기에서는 개발 PC 주소와 포트 8768로 접속할 수 있어.
 
 ```sh
-node experiments/canvas-full/scoring.test.cjs
+node site/scoring.test.cjs
 python -m pip install fonttools==4.58.5
-python experiments/canvas-full/build.py --output ./canvas-site --version local
+python site/build.py --output ./canvas-site --version local
 ```
 
 빌드 출력 디렉터리는 비어 있어야 해. 웹 오프라인 기능은 HTTPS 또는 localhost에서만 동작해.

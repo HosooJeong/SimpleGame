@@ -6,10 +6,9 @@ import re
 import shutil
 import subprocess
 import sys
-import tempfile
 
 site = Path(__file__).resolve().parent
-repo = site.parents[1]
+repo = site.parent
 parser = argparse.ArgumentParser()
 parser.add_argument("--output", required=True, type=Path)
 parser.add_argument("--version", required=True)
@@ -38,22 +37,15 @@ if worker.count("__BUILD_VERSION__") != 1:
     raise SystemExit("Expected exactly one service-worker version placeholder")
 (output / "sw.js").write_text(worker.replace("__BUILD_VERSION__", args.version),
                              encoding="utf-8", newline="\n")
-with tempfile.TemporaryDirectory(prefix="snack-fonts-", dir=output.parent) as temp:
-    work = Path(temp)
-    fonts = work / "assets/assets/fonts"
-    fonts.mkdir(parents=True)
-    names = ("Jua-Regular.ttf", "BlackHanSans-Regular.ttf",
-             "Pretendard-Regular.otf", "Pretendard-Bold.otf")
-    for name in names:
-        shutil.copy2(repo / "assets/fonts" / name, fonts / name)
-    subprocess.run([sys.executable, str(repo / "tool/subset_fonts.py"), str(work)], check=True)
-    target = output / "assets/fonts"
-    target.mkdir(parents=True)
-    for name in names:
-        shutil.copy2(fonts / name, target / name)
+fonts = output / "assets/fonts"
+fonts.mkdir(parents=True)
+for name in ("Jua-Regular.ttf", "BlackHanSans-Regular.ttf",
+             "Pretendard-Regular.otf", "Pretendard-Bold.otf", "OFL-LICENSE.txt"):
+    shutil.copy2(repo / "assets/fonts" / name, fonts / name)
+subprocess.run([sys.executable, str(repo / "tool/subset_fonts.py"), str(fonts)], check=True)
 for source, destination, names in (
     (repo / "assets/sfx", output / "assets/sfx", ("tap.wav", "success.wav", "fail.wav", "tick.wav", "go.wav")),
-    (repo / "web/icons", output / "web/icons", ("Icon-192.png", "Icon-512.png")),
+    (repo / "assets/pwa", output / "web/icons", ("Icon-192.png", "Icon-512.png")),
 ):
     destination.mkdir(parents=True)
     for name in names:

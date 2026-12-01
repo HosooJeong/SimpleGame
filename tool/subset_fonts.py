@@ -1,20 +1,4 @@
-"""빌드 산출물의 폰트를 실제로 쓰는 글자만 남기고 줄인다.
-
-첫 로딩 용량을 줄이는 게 목적. 원본 폰트(assets/fonts/)는 그대로 두고
-build/web 안의 복사본만 깎으므로, 소스의 문구를 바꾸면 다음 빌드에서
-자동으로 반영된다 — 서브셋이 소스와 어긋나 글자가 □로 깨질 일이 없다.
-
-포함하는 글자는 lib/**.dart 에 등장하는 모든 문자 + ASCII + 흔한 기호뿐이다.
-한글 완성형 2,350자를 여유분으로 넣어보면 폰트가 0.69MB 대신 3.39MB가 된다.
-Jua·BlackHanSans 가 이미 서브셋 폰트(글리프 약 2,500개)라 여유분이 사실상
-원본 크기를 그대로 붙잡기 때문이다.
-
-**따라서 화면에 나오는 글자는 반드시 lib/ 안의 Dart 소스에 있어야 한다.**
-에셋 파일이나 서버에서 받아온 한글을 그리면 □ 로 깨진다. 소스에 있는 글자가
-빠졌는지는 아래 verify 가 빌드 시점에 잡아준다.
-
-사용: python tool/subset_fonts.py <build/web 경로>
-"""
+"""배포용 폰트 복사본에 Canvas 웹 화면에서 사용하는 글자만 남긴다."""
 
 import pathlib
 import sys
@@ -27,27 +11,11 @@ from fontTools.ttLib import TTFont
 EXTRA_SYMBOLS = '·–—…‘’“”×÷℃％「」『』〈〉《》•→←↑↓'
 
 
-def chars_in_sources(repo_root):
-    """lib 아래 Dart 소스와 번역 파일(.arb)에 등장하는 모든 문자.
-
-    문자열 리터럴만 골라내지 않고 파일 전체를 훑는다. 식별자·키워드는 어차피
-    ASCII라 결과에 영향이 없고, 파싱 실수로 문구를 빠뜨릴 위험이 사라진다.
-
-    .arb 도 함께 읽는 이유: UI 문구의 원본은 lib/l10n/app_*.arb 이고, 거기서
-    생성되는 Dart 파일은 커밋하지 않는다. .dart 만 훑으면 코드 생성 전에는
-    번역문이 통째로 빠져 글자가 □ 로 깨진다.
-    """
+def chars_in_sources(site):
     chars = set()
-    lib = repo_root / 'lib'
-    for pattern in ('*.dart', '*.arb'):
-        for path in sorted(lib.rglob(pattern)):
-            chars |= set(path.read_text(encoding='utf-8'))
-    # Canvas 웹의 표시 문구도 포함한다. 기존 Flutter 폰트 원본은 변경하지 않는다.
-    canvas = repo_root / 'experiments' / 'canvas-full'
-    if canvas.is_dir():
-        for pattern in ('*.js', '*.html'):
-            for path in sorted(canvas.rglob(pattern)):
-                chars |= set(path.read_text(encoding='utf-8'))
+    for pattern in ("*.js", "*.html", "*.css"):
+        for path in site.glob(pattern):
+            chars.update(path.read_text(encoding="utf-8"))
     return {ch for ch in chars if ch.isprintable() and not ch.isspace()}
 
 
@@ -78,16 +46,15 @@ def coverage(path):
 
 def main():
     if len(sys.argv) != 2:
-        raise SystemExit('사용: python tool/subset_fonts.py <build/web 경로>')
+        raise SystemExit('사용: python tool/subset_fonts.py <배포용 폰트 디렉터리>')
 
-    web_dir = pathlib.Path(sys.argv[1]).resolve()
+    font_dir = pathlib.Path(sys.argv[1]).resolve()
     repo_root = pathlib.Path(__file__).resolve().parent.parent
-    font_dir = web_dir / 'assets' / 'assets' / 'fonts'
 
     if not font_dir.is_dir():
         raise SystemExit(f'폰트 디렉터리를 찾을 수 없음: {font_dir}')
 
-    used = chars_in_sources(repo_root)
+    used = chars_in_sources(repo_root / 'site')
     keep = used | {chr(code) for code in range(0x21, 0x7F)} | set(EXTRA_SYMBOLS)
     print(f'소스 사용 문자 {len(used):,}자, 유지 대상 {len(keep):,}자')
 

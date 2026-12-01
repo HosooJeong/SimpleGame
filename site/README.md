@@ -1,10 +1,10 @@
-# 스낵게임 웹 이식 실험
+# 스낵게임 웹판
 
 기존 Flutter 화면을 참고해 브라우저 기본 스크롤, HTML/CSS와 Canvas 2D로 옮긴 웹 버전이다. 14개 게임 코드를 유지하며 현재 다섯 게임만 홈과 기록 화면에 표시한다.
 
-저장소 루트에서 `python experiments/canvas-full/serve.py`를 실행한 뒤 `http://localhost:8768/`을 연다. 서버는 이 폴더와 화면에 필요한 폰트·효과음·아이콘만 제공한다. `build/web/assets/assets/fonts`에 기존 폰트 서브셋이 있으면 그것을 사용하고, 없으면 원본 폰트를 사용한다.
+저장소 루트에서 `python site/serve.py`를 실행한 뒤 `http://localhost:8768/`을 연다. 서버는 이 폴더와 화면에 필요한 폰트·효과음·아이콘만 제공한다. 개발 서버는 원본 폰트를 사용하고, 배포 빌드는 웹 소스에 맞춰 폰트를 줄인다.
 
-`node experiments/canvas-full/scoring.test.cjs`로 세 게임의 점수 계산 경계값을 확인할 수 있다.
+`node site/scoring.test.cjs`로 세 게임의 점수 계산 경계값을 확인할 수 있다.
 
 기록은 `snack.canvas.v1.` 접두사의 별도 브라우저 저장소에 저장한다. 기존 Flutter 사이트와 같은 출처에서 처음 실행하면 기존 Flutter 설정과 기록을 읽어 별도 키로 복사하며 원본을 수정하지 않는다. 다른 출처에서는 브라우저 보안 정책 때문에 기존 기록을 읽을 수 없다.
 
