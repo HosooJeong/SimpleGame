@@ -27,6 +27,7 @@ jobs:
           node --check site/app.js
           node --check site/sw.js
           node --check site/version.js
+          node site/flash_id.test.cjs
           node site/scoring.test.cjs
           node site/service_worker.test.cjs
           node site/version.test.cjs
