@@ -4,7 +4,7 @@
 
 현재 홈과 기록 화면에는 **반응속도, 숫자 순서, 순서 기억, 정확한 10초, 순간 기억** 다섯 게임을 표시해. 나머지 게임의 코드는 삭제하지 않고 숨겨뒀어. 기존에 공유한 개별 게임 링크도 계속 열 수 있어.
 
-웹 화면은 브라우저 기본 스크롤, HTML/CSS와 Canvas 2D로 만들어져 있어. 기존 Flutter 소스와 테스트는 저장소에 유지돼.
+웹판은 [site/](site/)의 HTML/CSS, JavaScript와 Canvas 2D로 실행돼. 실기에서 프레임 개선을 확인한 뒤 웹판으로 전환했어. 이전 Flutter 구현은 [참고용 Dart 소스와 번역](archive/flutter/lib/)으로 보관해. 플랫폼별 실행 프로젝트와 테스트가 필요하면 Git 커밋 `422e8da`에서 찾을 수 있어.
 
 ## 기록과 설정
 
@@ -24,6 +24,8 @@ python site/serve.py
 
 ```sh
 node site/scoring.test.cjs
+node site/service_worker.test.cjs
+node site/version.test.cjs
 python -m pip install fonttools==4.58.5
 python site/build.py --output ./canvas-site --version local
 ```
