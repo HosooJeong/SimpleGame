@@ -2,14 +2,12 @@
 
 GAMES.flash_id = ({root, finish, s, t, fx, h, signal}) => {
   const durations = [200, 133, 83, 50, 33, 17, 8];
-  const choices = [
-    {name: "Up", glyph: "↑"}, {name: "Right", glyph: "→"},
-    {name: "Down", glyph: "↓"}, {name: "Left", glyph: "←"},
-  ];
+  const choices = ["Up", "Right", "Down", "Left"];
   let level = 0, streak = 0, confirmed = null, longest = 0;
   let direction, exposure, frameMs, phase = "ready", trial = 0;
 
-  const duration = h("strong", {class: "flash-duration"});
+  const timeValue = h("span");
+  const duration = h("strong", {class: "flash-duration"}, timeValue, h("span", {class: "flash-unit", text: "ms"}));
   const progress = h("span", {class: "flash-progress"});
   const mark = h("span", {class: "flash-mark", "aria-hidden": "true"});
   const replay = h("button", {class: "flash-replay", type: "button",
@@ -18,13 +16,14 @@ GAMES.flash_id = ({root, finish, s, t, fx, h, signal}) => {
   const field = h("div", {class: "flash-field"}, mark, replay);
   const message = h("p", {class: "flash-message", role: "status"});
   const pad = h("div", {class: "flash-pad"});
-  const buttons = choices.map(({name, glyph}, index) => {
+  const buttons = choices.map((name, index) => {
     const btn = h("button", {class: "flash-key", type: "button",
-      "aria-label": t("flashId" + name), text: glyph, onclick: () => answer(index)});
+      "aria-label": t("flashId" + name), onclick: () => answer(index)},
+      h("span", {class: "flash-icon dir-" + name, "aria-hidden": "true"}));
     pad.append(btn);
     return btn;
   });
-  root.append(h("div", {class: "flash-game"},
+  root.append(h("h1", {class: "flash-game-title", text: t("flashIdTitle")}), h("div", {class: "flash-game"},
     h("div", {class: "flash-status"}, duration, progress), field, message, pad));
 
   function enableAnswers(enabled) {
@@ -38,7 +37,8 @@ GAMES.flash_id = ({root, finish, s, t, fx, h, signal}) => {
     enableAnswers(false);
     mark.className = "flash-mark fixation";
     message.textContent = "";
-    duration.textContent = durations[level] + "ms";
+    timeValue.textContent = durations[level];
+    for (const btn of buttons) btn.className = "flash-key";
     progress.textContent = t("flashIdStreak", {n: streak});
     if (document.hidden) return;
 
@@ -59,7 +59,7 @@ GAMES.flash_id = ({root, finish, s, t, fx, h, signal}) => {
           frameMs = sorted[Math.floor(sorted.length / 2)];
           shownAt = now;
           phase = "flash";
-          mark.className = "flash-mark arrow dir-" + choices[direction].name;
+          mark.className = "flash-mark arrow dir-" + choices[direction];
         }
       } else if (now - shownAt >= durations[level] - 0.75) {
         // Frame timestamps estimate the exposure; a late frame must not earn a faster score.
@@ -87,8 +87,9 @@ GAMES.flash_id = ({root, finish, s, t, fx, h, signal}) => {
     phase = "feedback";
     enableAnswers(false);
     const correct = index === direction;
-    mark.className = "flash-mark arrow dir-" + choices[direction].name;
-    message.textContent = correct ? t("flashIdCorrect") : t("flashIdMiss", {arrow: choices[direction].glyph});
+    mark.className = "flash-mark arrow dir-" + choices[direction];
+    message.textContent = correct ? t("flashIdCorrect") : t("flashIdMiss", {arrow: t("flashId" + choices[direction])});
+    buttons[index].className = "flash-key " + (correct ? "hit" : "miss");
     fx(correct ? "tap" : "fail");
     if (!correct) {
       s.later(() => finish(confirmed), 700);
@@ -114,7 +115,7 @@ GAMES.flash_id = ({root, finish, s, t, fx, h, signal}) => {
     if (phase === "ready" || phase === "flash") begin();
   }, {signal});
   document.addEventListener("keydown", event => {
-    const index = choices.findIndex(({name}) => event.key === "Arrow" + name);
+    const index = choices.findIndex(name => event.key === "Arrow" + name);
     if (index < 0) return;
     event.preventDefault();
     if (!event.repeat) answer(index);

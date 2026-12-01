@@ -18,7 +18,7 @@ function game(frameTime = 1000 / 60) {
   const events = new AbortController();
   GAMES.flash_id({root, finish: score => scores.push(score), s, t: key => key,
     fx() {}, h, signal: events.signal});
-  const [, field, , pad] = root.children[0].children;
+  const [, field, , pad] = root.children[1].children;
   const mark = field.children[0];
   let now = 0;
   function tick(delta = frameTime) {

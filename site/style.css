@@ -32,45 +32,85 @@
 }
 .setting-row select:focus-visible { outline: 3px solid #553f25; outline-offset: 2px; }
 
-.flash-game {
-  width: min(100%, 370px);
-  margin: auto;
-  padding: 50px 0 12px;
-  display: grid;
-  justify-items: center;
+.flash-game-title {
+  width: min(100%, 380px); margin: 0 auto 12px;
+  padding: 4px 50px; font: 23px/32px Jua, sans-serif; color: #58415e;
 }
-.flash-status { display: flex; align-items: baseline; gap: 14px; margin-bottom: 16px; }
-.flash-duration { font: 32px BlackHan, sans-serif; color: #59448e; }
-.flash-progress { font: 16px Jua, sans-serif; }
+.flash-game {
+  width: min(100%, 380px);
+  margin: auto;
+  padding: clamp(14px, 4vw, 22px);
+  display: grid; justify-items: center;
+  border: 2px solid #bda4db; border-radius: 32px;
+  background: linear-gradient(155deg, #f4eafa, #ece0f8 56%, #dfd0ef);
+  box-shadow: inset 0 3px #fff9, 0 5px #c9b4d8, 0 10px 18px #63436e14;
+}
+.flash-status {
+  display: flex; align-items: center; justify-content: space-between;
+  width: 100%; padding: 0 4px; margin-bottom: 12px; color: #533969;
+}
+.flash-duration { font: 35px/1 BlackHan, sans-serif; font-variant-numeric: tabular-nums; }
+.flash-unit { margin-left: 3px; font: 17px Jua, sans-serif; }
+.flash-progress {
+  border-radius: 20px; background: #fff9; padding: 6px 12px;
+  font: 15px/1 Jua, sans-serif;
+}
 .flash-field {
-  width: 100%; height: clamp(110px, 25dvh, 220px);
-  border: 2px solid #e7dcef; border-radius: 24px; background: #fff;
-  display: grid; place-items: center;
+  position: relative; width: 100%; height: clamp(128px, 26dvh, 226px);
+  border: 2px solid #b9a5c7; border-radius: 21px; display: grid; place-items: center;
+  background-color: #fffaf0;
+  background-image: radial-gradient(#bc976d30 .85px, transparent 1px);
+  background-size: 9px 9px;
+  box-shadow: inset 0 3px 0 #deccba70, 0 2px 0 #fffb;
+}
+.flash-field::before {
+  content: ""; position: absolute; inset: 13px; pointer-events: none;
+  --corner: linear-gradient(#d6c1af, #d6c1af);
+  background: var(--corner) left top / 10px 2px, var(--corner) left top / 2px 10px,
+    var(--corner) right top / 10px 2px, var(--corner) right top / 2px 10px,
+    var(--corner) left bottom / 10px 2px, var(--corner) left bottom / 2px 10px,
+    var(--corner) right bottom / 10px 2px, var(--corner) right bottom / 2px 10px;
+  background-repeat: no-repeat;
 }
 .flash-field > * { grid-area: 1 / 1; }
-.flash-replay { padding: 12px 22px; border: 0; border-radius: 12px; background: #59448e; color: white; font: 18px Jua, sans-serif; }
+.flash-replay { padding: 12px 22px; border: 0; border-radius: 12px; background: #63418e; color: white; font: 18px Jua, sans-serif; }
 .flash-mark { display: block; }
-.flash-mark.fixation { width: 8px; height: 8px; background: #8c7a9e; border-radius: 50%; }
-.flash-mark.arrow {
-  width: 70px; height: 70px; background: #403055;
-  clip-path: polygon(5% 40%, 55% 40%, 55% 14%, 95% 50%, 55% 86%, 55% 60%, 5% 60%);
+.flash-mark.fixation {
+  width: 14px; height: 14px; border: 3px solid #a486bb; border-radius: 50%;
+  background: #fffaf0; box-shadow: 0 0 0 4px #fffaf0;
 }
-.flash-mark.dir-Up { transform: rotate(-90deg); }
-.flash-mark.dir-Down { transform: rotate(90deg); }
-.flash-mark.dir-Left { transform: rotate(180deg); }
-.flash-mark.mask {
-  width: 72px; height: 72px; border-radius: 50%;
-  background: repeating-conic-gradient(#71667b 0deg 12deg, transparent 12deg 30deg);
+.flash-icon, .flash-mark.arrow, .flash-mark.mask {
+  display: inline-block; width: var(--icon-size, 80px); height: var(--icon-size, 80px);
+  background: url("flash_icons.svg") left center / 200% 100% no-repeat;
 }
-.flash-message { min-height: 1.4em; margin: 14px 0; font: 18px Jua, sans-serif; }
-.flash-pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.flash-mark.mask { --icon-size: 88px; background-position: right center; }
+.dir-Up { transform: rotate(-90deg); }
+.dir-Down { transform: rotate(90deg); }
+.dir-Left { transform: rotate(180deg); }
+.flash-preview-icon {
+  display: grid; place-items: center; width: 60px; height: 54px; border-radius: 15px;
+  background: #f7eeff; box-shadow: 0 3px #593a8c66; --icon-size: 44px;
+}
+.flash-message { width: 100%; min-height: 2.5em; margin: 8px 0 2px; display: grid; place-items: center; color: #594363; font: 17px/1.25 Jua, sans-serif; }
+.flash-pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-bottom: 4px; }
 .flash-key {
-  width: clamp(55px, 17vw, 76px); height: clamp(50px, 9dvh, 66px);
-  border-radius: 14px; border: 2px solid #cdbce9; background: #fff;
-  color: #59448e; box-shadow: 0 3px #cdbce9; font: bold 30px system-ui;
+  display: grid; place-items: center; padding: 0;
+  width: clamp(58px, 18vw, 78px); height: clamp(48px, 8dvh, 65px);
+  border-radius: 17px; border: 2px solid #aa8ac0; background: #fffaff;
+  box-shadow: inset 0 2px white, 0 4px #ac8fc3; --icon-size: 34px;
 }
-.flash-key:disabled { opacity: .5; }
+.flash-key:disabled { background: #f5edf7; border-color: #c9b8d4; box-shadow: 0 3px #c4afce; }
+.flash-key:disabled .flash-icon { opacity: .52; }
+.flash-key:enabled:active, .flash-key.hit, .flash-key.miss { transform: translateY(3px); box-shadow: 0 1px #ab92b6; }
+.flash-key.hit { background: #dcf0de; border-color: #86b48b; }
+.flash-key.miss { background: #ffe2de; border-color: #d39791; }
+.flash-key.hit .flash-icon, .flash-key.miss .flash-icon { opacity: 1; }
 .flash-key:nth-child(1) { grid-area: 1 / 2; }
 .flash-key:nth-child(2) { grid-area: 2 / 3; }
 .flash-key:nth-child(3) { grid-area: 2 / 2; }
 .flash-key:nth-child(4) { grid-area: 2 / 1; }
+@media (max-height: 570px) {
+  .flash-game { margin-top: 8px; padding: 12px; }
+  .flash-field { height: 110px; }
+  .flash-message { margin: 4px 0; min-height: 2em; }
+}
