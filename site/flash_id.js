@@ -2,6 +2,8 @@
 
 GAMES.flash_id = ({root, finish, s, t, fx, h, signal}) => {
   const durations = [200, 133, 83, 50, 33, 17, 8];
+  const maskDuration = 150;
+  const feedbackDuration = 700;
   const choices = ["Up", "Right", "Down", "Left"];
   let level = 0, streak = 0, confirmed = null, longest = 0;
   let direction, exposure, frameMs, phase = "ready", trial = 0;
@@ -18,17 +20,17 @@ GAMES.flash_id = ({root, finish, s, t, fx, h, signal}) => {
     pad.append(btn);
     return btn;
   });
-  const next = h("button", {class: "big-button flash-next", type: "button", onclick: () => {
-    if (phase === "continue" || phase === "interrupted") begin();
+  const replay = h("button", {class: "big-button flash-replay", type: "button", text: t("flashIdReplay"), onclick: () => {
+    if (phase === "interrupted") begin();
   }});
-  const panel = h("div", {class: "flash-panel"}, prompt, pad, next);
+  const panel = h("div", {class: "flash-panel"}, prompt, pad, replay);
   root.append(duration, progress, h("div", {class: "play-center flash-stage"}, cue, panel));
 
   function begin() {
     const id = ++trial;
     phase = "ready";
     panel.hidden = true;
-    next.hidden = true;
+    replay.hidden = true;
     pad.hidden = false;
     cue.hidden = false;
     cue.className = "flash-cue";
@@ -42,7 +44,7 @@ GAMES.flash_id = ({root, finish, s, t, fx, h, signal}) => {
     if (document.hidden) return;
 
     direction = Math.floor(Math.random() * choices.length);
-    let readyAt, previous, shownAt;
+    let readyAt, previous, shownAt, maskedAt;
     const intervals = [];
     function render(now) {
       if (id !== trial || document.hidden) return;
@@ -61,20 +63,26 @@ GAMES.flash_id = ({root, finish, s, t, fx, h, signal}) => {
           cue.className = "flash-cue flash-arrow";
           cue.textContent = symbols[direction];
         }
-      } else if (now - shownAt >= durations[level] - 0.75) {
+      } else if (phase === "flash" && now - shownAt >= durations[level] - 0.75) {
         // Frame timestamps estimate the exposure; a late frame must not earn a faster score.
         exposure = Math.max(1, Math.round(now - shownAt));
-        cue.hidden = true;
         cue.textContent = "";
-        panel.hidden = false;
         if (exposure > durations[level] + Math.min(45, Math.max(20, frameMs * 1.5))) {
           phase = "interrupted";
+          cue.hidden = true;
+          panel.hidden = false;
           pad.hidden = true;
           prompt.textContent = t("flashIdInterrupted");
-          next.textContent = t("flashIdReplay");
-          next.hidden = false;
+          replay.hidden = false;
           return;
         }
+        // Replace the arrow on this frame; the masking interval is outside the score.
+        phase = "mask";
+        maskedAt = now;
+        cue.className = "flash-cue flash-mask";
+      } else if (phase === "mask" && now - maskedAt >= maskDuration) {
+        cue.hidden = true;
+        panel.hidden = false;
         phase = "answer";
         prompt.textContent = t("flashIdChoose");
         for (const btn of buttons) btn.disabled = false;
@@ -111,13 +119,11 @@ GAMES.flash_id = ({root, finish, s, t, fx, h, signal}) => {
       streak = 0;
       longest = 0;
     }
-    phase = "continue";
-    next.textContent = t("flashIdNext");
-    next.hidden = false;
+    s.later(begin, feedbackDuration);
   }
 
   document.addEventListener("visibilitychange", () => {
-    if (phase === "ready" || phase === "flash") begin();
+    if (phase === "ready" || phase === "flash" || phase === "mask") begin();
   }, {signal});
   document.addEventListener("keydown", event => {
     const index = choices.findIndex(name => event.key === "Arrow" + name);

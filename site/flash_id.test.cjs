@@ -10,7 +10,7 @@ function game(frameTime = 1000 / 60) {
   const GAMES = {};
   vm.runInNewContext(code, {GAMES, document});
   const frames = [], timers = [], scores = [];
-  const s = {frame: cb => frames.push(cb), later: cb => timers.push(cb)};
+  const s = {frame: cb => frames.push(cb), later: (cb, delay) => timers.push({cb, delay})};
   const h = (_, props = {}, ...children) => ({
     ...props, className: props.class, children, append(...nodes) { children.push(...nodes); }
   });
@@ -42,20 +42,44 @@ function game(frameTime = 1000 / 60) {
     assert.ok(pad.children.every(btn => !btn.disabled));
     const press = pad.children[(index + (correct ? 0 : 1)) % 4].onclick;
     press(); press();
-    if (next.hidden) {
-      assert.equal(timers.length, 1);
-      timers.shift()();
-    } else {
-      assert.ok(correct && !panel.hidden);
-      assert.equal(frames.length, 0);
-      assert.equal(timers.length, 0, "the next arrow waits for the player");
-      assert.ok(pad.children.every(btn => btn.disabled));
-      next.onclick();
-      assert.ok(panel.hidden);
-    }
+    assert.ok(next.hidden);
+    assert.ok(pad.children.every(btn => btn.disabled));
+    assert.equal(timers.length, 1);
+    const timer = timers.shift();
+    assert.ok(timer.delay >= 500);
+    timer.cb();
+    if (!scores.length) assert.ok(panel.hidden && !cue.hidden);
   }
   return {document, scores, pad, cue, panel, replay: next, tick, seeArrow, submit};
 }
+
+test("the mask immediately replaces the arrow and locks input for 150ms outside exposure time", () => {
+  const g = game();
+  const index = g.seeArrow();
+  g.tick(200);
+  assert.ok(g.cue.className.includes("flash-mask"));
+  assert.equal(g.cue.textContent, "");
+  assert.ok(!g.cue.hidden && g.panel.hidden);
+  g.pad.children[index].onclick();
+  g.tick(149);
+  assert.ok(g.panel.hidden && g.pad.children.every(btn => btn.disabled));
+  g.tick(1);
+  assert.ok(g.cue.hidden && !g.panel.hidden && g.pad.children.every(btn => !btn.disabled));
+  assert.deepEqual(g.scores, []);
+});
+
+test("hiding the page during the mask discards the interrupted trial", () => {
+  const g = game();
+  g.seeArrow(); g.tick(200);
+  g.document.hidden = true;
+  g.document.dispatchEvent(new Event("visibilitychange"));
+  g.tick(1000);
+  g.document.hidden = false;
+  g.document.dispatchEvent(new Event("visibilitychange"));
+  assert.ok(g.panel.hidden && g.cue.textContent === "flashIdWatch");
+  g.submit(); g.submit(false);
+  assert.deepEqual(g.scores, [null]);
+});
 
 test("one correct guess cannot earn a record", () => {
   const g = game();

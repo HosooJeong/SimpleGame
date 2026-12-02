@@ -36,17 +36,22 @@
 .flash-stage { position: relative; min-height: 365px; }
 .flash-cue { font: 24px Jua, sans-serif; }
 .flash-arrow { font: 700 88px/1 system-ui, sans-serif; color: #553f25; }
+/* A stationary, non-directional mask covers the footprint of the flashed glyph. */
+.flash-mask {
+  width: 108px; height: 108px;
+  background: repeating-conic-gradient(#4b4541 0 25%, #fff9f0 0 50%) center / 14px 14px;
+  -webkit-mask-image: radial-gradient(ellipse, black 0 59%, transparent 75%);
+  mask-image: radial-gradient(ellipse, black 0 59%, transparent 75%);
+}
 .flash-panel { display: grid; justify-items: center; gap: 14px; width: 100%; }
 .flash-stage [hidden] { display: none; }
 .flash-prompt { margin: 0; font: 23px/1.3 Jua, sans-serif; }
 .flash-panel .pad { font: 21px Jua, sans-serif; }
 .flash-panel .pad:disabled { opacity: 1; }
-.flash-next { max-width: 280px; }
-.flash-panel:has(.pad-grid:not([hidden])) { grid-template-rows: auto 280px 58px; }
+.flash-replay { max-width: 280px; }
 @media (max-height: 560px), (max-width: 330px) {
   .flash-panel .pad-grid { width: 228px; height: 228px; }
   .flash-panel .pad { width: 72px; height: 72px; }
   .flash-panel .pad:nth-child(odd) { left: 78px; }
   .flash-panel .pad:nth-child(even) { top: 78px; }
-  .flash-panel:has(.pad-grid:not([hidden])) { grid-template-rows: auto 228px 58px; }
 }
